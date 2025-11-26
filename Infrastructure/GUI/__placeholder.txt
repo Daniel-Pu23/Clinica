@@ -1,0 +1,1 @@
+This folder contains Windows Forms used to exercise application use cases. Files are C# source and require System.Windows.Forms reference in project.

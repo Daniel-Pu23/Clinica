@@ -1,0 +1,68 @@
+﻿using Clinica.Application.OutputPorts;
+using Clinica.Models;
+using System;
+using System.Collections.Generic;
+using MySql.Data.MySqlClient;
+using Clinica.Infrastructure.Persistence;
+
+namespace Clinica.Infrastructure.Adapters
+{
+    public class RepositorioVisitaMySql : IRepositorioVisita
+    {
+        private readonly string _connString;
+        public RepositorioVisitaMySql(string connString)
+        {
+            _connString = connString;
+            DatabaseHelper.EnsureDatabaseExists(_connString);
+        }
+
+        public void Guardar(Visita visita)
+        {
+            using var conn = new MySqlConnection(_connString);
+            conn.Open();
+            var cmd = conn.CreateCommand();
+            cmd.CommandText = "INSERT INTO Visita (Id, PacienteCedula, ProfesionalCedula, FechaHora, MotivoConsulta, Observaciones) VALUES (@id, @pced, @profCed, @fh, @mot, @obs)";
+            cmd.Parameters.AddWithValue("@id", visita.Id.ToString());
+            cmd.Parameters.AddWithValue("@pced", visita.Paciente?.Cedula);
+            cmd.Parameters.AddWithValue("@profCed", visita.Profesional?.Cedula);
+            cmd.Parameters.AddWithValue("@fh", visita.FechaHora);
+            cmd.Parameters.AddWithValue("@mot", visita.MotivoConsulta);
+            cmd.Parameters.AddWithValue("@obs", visita.Observaciones);
+            cmd.ExecuteNonQuery();
+        }
+
+        public List<Visita> ObtenerTodas()
+        {
+            var list = new List<Visita>();
+            using var conn = new MySqlConnection(_connString);
+            conn.Open();
+            var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT v.*, p.NombreCompleto as PacienteNombre, u.NombreCompleto as ProfesionalNombre FROM Visita v LEFT JOIN Paciente p ON v.PacienteCedula = p.Cedula LEFT JOIN Usuario u ON v.ProfesionalCedula = u.Cedula";
+            using var rdr = cmd.ExecuteReader();
+            while (rdr.Read())
+            {
+                var v = new Visita
+                {
+                    Id = Guid.Parse(rdr.GetString("Id")),
+                    FechaHora = rdr.IsDBNull(rdr.GetOrdinal("FechaHora")) ? DateTime.MinValue : rdr.GetDateTime("FechaHora"),
+                    MotivoConsulta = rdr["MotivoConsulta"] as string,
+                    Observaciones = rdr["Observaciones"] as string
+                };
+
+                if (!rdr.IsDBNull(rdr.GetOrdinal("PacienteCedula")))
+                {
+                    v.Paciente = new Paciente { Cedula = rdr["PacienteCedula"] as string, NombreCompleto = rdr["PacienteNombre"] as string };
+                }
+
+                if (!rdr.IsDBNull(rdr.GetOrdinal("ProfesionalCedula")))
+                {
+                    v.Profesional = new Usuario { Cedula = rdr["ProfesionalCedula"] as string, NombreCompleto = rdr["ProfesionalNombre"] as string };
+                }
+
+                list.Add(v);
+            }
+
+            return list;
+        }
+    }
+}

@@ -1,0 +1,143 @@
+﻿using MySql.Data.MySqlClient;
+using System;
+using System.Data;
+
+namespace Clinica.Infrastructure.Persistence
+{
+    internal static class DatabaseHelper
+    {
+        // The provided connection string should point to the server (e.g., server=localhost;user id=root;password=...)
+        // This helper will create the database and the necessary tables if they don't exist.
+        public static void EnsureDatabaseExists(string fullConnectionString)
+        {
+            // Expect fullConnectionString contains Database=Name; if not, we will attempt to create DB named `clinica`.
+            var builder = new MySqlConnectionStringBuilder(fullConnectionString);
+            string database = builder.Database;
+            if (string.IsNullOrWhiteSpace(database)) database = "clinica";
+
+            // connect without database to create it if necessary
+            var masterBuilder = new MySqlConnectionStringBuilder(fullConnectionString) { Database = "" };
+            using var conn = new MySqlConnection(masterBuilder.ConnectionString);
+            conn.Open();
+
+            using (var cmd = conn.CreateCommand())
+            {
+                cmd.CommandText = $"CREATE DATABASE IF NOT EXISTS `{database}` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;";
+                cmd.ExecuteNonQuery();
+            }
+
+            // create tables
+            var dbBuilder = new MySqlConnectionStringBuilder(fullConnectionString) { Database = database };
+            using var dbConn = new MySqlConnection(dbBuilder.ConnectionString);
+            dbConn.Open();
+
+            using (var cmd = dbConn.CreateCommand())
+            {
+                cmd.CommandText = @"CREATE TABLE IF NOT EXISTS Paciente (
+                    Cedula VARCHAR(50) PRIMARY KEY,
+                    NombreCompleto VARCHAR(200),
+                    Telefono VARCHAR(50),
+                    Direccion VARCHAR(250),
+                    CorreoElectronico VARCHAR(200),
+                    FechaNacimiento DATETIME,
+                    Genero INT,
+                    ContactoNombre VARCHAR(200),
+                    ContactoTelefono VARCHAR(50),
+                    ContactoParentesco VARCHAR(100),
+                    SeguroAseguradora VARCHAR(200),
+                    SeguroPoliza VARCHAR(100),
+                    SeguroVigencia DATETIME,
+                    SeguroActivo TINYINT(1)
+                );";
+                cmd.ExecuteNonQuery();
+            }
+
+            // other tables minimal implementations
+            using (var cmd = dbConn.CreateCommand())
+            {
+                cmd.CommandText = @"CREATE TABLE IF NOT EXISTS Usuario (
+                    Cedula VARCHAR(50) PRIMARY KEY,
+                    NombreCompleto VARCHAR(200),
+                    Telefono VARCHAR(50),
+                    Direccion VARCHAR(250),
+                    CorreoElectronico VARCHAR(200),
+                    FechaNacimiento DATETIME,
+                    NombreUsuario VARCHAR(100),
+                    Contrasena VARCHAR(200),
+                    Rol INT
+                );";
+                cmd.ExecuteNonQuery();
+            }
+
+            using (var cmd = dbConn.CreateCommand())
+            {
+                cmd.CommandText = @"CREATE TABLE IF NOT EXISTS Visita (
+                    Id CHAR(36) PRIMARY KEY,
+                    PacienteCedula VARCHAR(50),
+                    ProfesionalCedula VARCHAR(50),
+                    FechaHora DATETIME,
+                    MotivoConsulta TEXT,
+                    Observaciones TEXT,
+                    FOREIGN KEY (PacienteCedula) REFERENCES Paciente(Cedula),
+                    FOREIGN KEY (ProfesionalCedula) REFERENCES Usuario(Cedula)
+                );";
+                cmd.ExecuteNonQuery();
+            }
+
+            using (var cmd = dbConn.CreateCommand())
+            {
+                cmd.CommandText = @"CREATE TABLE IF NOT EXISTS Factura (
+                    Id CHAR(36) PRIMARY KEY,
+                    FechaEmision DATETIME,
+                    PacienteCedula VARCHAR(50),
+                    ValorTotal DECIMAL(18,2),
+                    ValorCopago DECIMAL(18,2),
+                    Descripcion TEXT,
+                    FOREIGN KEY (PacienteCedula) REFERENCES Paciente(Cedula)
+                );";
+                cmd.ExecuteNonQuery();
+            }
+
+            using (var cmd = dbConn.CreateCommand())
+            {
+                cmd.CommandText = @"CREATE TABLE IF NOT EXISTS RegistroMedico (
+                    Id CHAR(36) PRIMARY KEY,
+                    PacienteCedula VARCHAR(50),
+                    ProfesionalCedula VARCHAR(50),
+                    FechaRegistro DATETIME,
+                    Diagnostico TEXT,
+                    Tratamiento TEXT,
+                    Observaciones TEXT,
+                    FOREIGN KEY (PacienteCedula) REFERENCES Paciente(Cedula),
+                    FOREIGN KEY (ProfesionalCedula) REFERENCES Usuario(Cedula)
+                );";
+                cmd.ExecuteNonQuery();
+            }
+
+            using (var cmd = dbConn.CreateCommand())
+            {
+                cmd.CommandText = @"CREATE TABLE IF NOT EXISTS Orden (
+                    Id CHAR(36) PRIMARY KEY,
+                    PacienteCedula VARCHAR(50),
+                    FechaCreacion DATETIME,
+                    Tipo VARCHAR(100),
+                    Detalle TEXT,
+                    FOREIGN KEY (PacienteCedula) REFERENCES Paciente(Cedula)
+                );";
+                cmd.ExecuteNonQuery();
+            }
+
+            using (var cmd = dbConn.CreateCommand())
+            {
+                cmd.CommandText = @"CREATE TABLE IF NOT EXISTS HistoriaClinica (
+                    Id CHAR(36) PRIMARY KEY,
+                    PacienteCedula VARCHAR(50),
+                    Descripcion TEXT,
+                    FechaCreacion DATETIME,
+                    FOREIGN KEY (PacienteCedula) REFERENCES Paciente(Cedula)
+                );";
+                cmd.ExecuteNonQuery();
+            }
+        }
+    }
+}
