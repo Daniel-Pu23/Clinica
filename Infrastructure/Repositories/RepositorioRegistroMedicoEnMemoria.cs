@@ -21,5 +21,11 @@ namespace Clinica.Infrastructure.Repositories
         {
             return _registros;
         }
+
+        public List<RegistroMedico> ObtenerPorPaciente(string cedulaPaciente)
+        {
+            if (string.IsNullOrWhiteSpace(cedulaPaciente)) return new List<RegistroMedico>();
+            return _registros.Where(r => r.Paciente != null && r.Paciente.Cedula == cedulaPaciente).ToList();
+        }
     }
 }

@@ -42,7 +42,8 @@ namespace Clinica.Infrastructure.Config
 
         public static IRepositorioFactura CreateFacturaRepository()
         {
-            return new RepositorioFacturaMySql(GetConnectionString());
+            // factura repository needs orden repository
+            return new RepositorioFacturaMySql(GetConnectionString(), CreateOrdenRepository());
         }
 
         public static IRepositorioRegistroMedico CreateRegistroMedicoRepository()
@@ -50,9 +51,19 @@ namespace Clinica.Infrastructure.Config
             return new RepositorioRegistroMedicoMySql(GetConnectionString());
         }
 
+        // Try to create MySQL orden repository; if it fails, fall back to in-memory repository
         public static IRepositorioOrden CreateOrdenRepository()
         {
-            return new RepositorioOrdenMySql(GetConnectionString());
+            try
+            {
+                return new RepositorioOrdenMySql(GetConnectionString());
+            }
+            catch (Exception ex)
+            {
+                // Log and return in-memory fallback
+                Logger.Log($"Fallo al crear RepositorioOrdenMySql: {ex}");
+                return new Clinica.Infrastructure.Repositories.RepositorioOrdenEnMemoria();
+            }
         }
 
         public static IRepositorioHistoriaClinica CreateHistoriaRepository()
@@ -94,6 +105,11 @@ namespace Clinica.Infrastructure.Config
         public static ServicioHistoriaClinica CreateServicioHistoria()
         {
             return new ServicioHistoriaClinica(CreateHistoriaRepository());
+        }
+
+        public static ServicioDatosVitales CreateServicioDatosVitales()
+        {
+            return new ServicioDatosVitales();
         }
     }
 }

@@ -47,7 +47,7 @@ namespace Clinica.Infrastructure.Adapters
                 RegistrosMedicos = new List<RegistroMedico> { registro }
             };
 
-            var creada = servicioHistoria.CrearHistoria(historia);
+            var creada = servicioHistoria.CrearHistoria(historia, profesional);
             Console.WriteLine(creada ? "Historia clínica creada correctamente" : "Error al crear historia clínica");
 
             Console.WriteLine("\nHistorias clínicas registradas:");

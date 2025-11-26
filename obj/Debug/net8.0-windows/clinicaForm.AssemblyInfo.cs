@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("clinicaForm")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+db100f247026d85180ea2b0bc52f711c8606dd07")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f73434312b1413294c8b3198cb1f4d9c9a7b694d")]
 [assembly: System.Reflection.AssemblyProductAttribute("clinicaForm")]
 [assembly: System.Reflection.AssemblyTitleAttribute("clinicaForm")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

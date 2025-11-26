@@ -18,12 +18,17 @@ namespace Clinica.Models
         public decimal Temperatura { get; set; }           // °C
         public int FrecuenciaCardiaca { get; set; }      // latidos por minuto
         public int FrecuenciaRespiratoria { get; set; }  // respiraciones por minuto
-        public decimal PresionArterial { get; set; }     // form: single value (e.g., 120.5)
+        public int PresionSistolica { get; set; }        // mmHg
+        public int PresionDiastolica { get; set; }       // mmHg
         public int SaturacionOxigeno { get; set; }       // %
+
+        // association: debe registrarse en una visita o en un registro medico
+        public Visita Visita { get; set; }
+        public RegistroMedico RegistroMedico { get; set; }
 
         public string Descripcion()
         {
-            return $"Temp: {Temperatura}°C, FC: {FrecuenciaCardiaca} lpm, FR: {FrecuenciaRespiratoria} rpm, PA: {PresionArterial} mmHg, SO2: {SaturacionOxigeno}%";
+            return $"Temp: {Temperatura}°C, FC: {FrecuenciaCardiaca} lpm, FR: {FrecuenciaRespiratoria} rpm, PA: {PresionSistolica}/{PresionDiastolica} mmHg, SO2: {SaturacionOxigeno}%";
         }
     }
 }

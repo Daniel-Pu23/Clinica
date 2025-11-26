@@ -21,5 +21,10 @@ namespace Clinica.Infrastructure.Repositories
         {
             return _ordenes;
         }
+
+        public Orden BuscarPorId(Guid id)
+        {
+            return _ordenes.FirstOrDefault(o => o.Id == id);
+        }
     }
 }

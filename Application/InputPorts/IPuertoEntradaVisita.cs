@@ -11,5 +11,6 @@ namespace Clinica.Application.InputPorts
     {
         bool RegistrarVisita(Visita visita);
         List<Visita> ListarVisitas();
+        List<Visita> BuscarPorPaciente(string cedulaPaciente);
     }
 }

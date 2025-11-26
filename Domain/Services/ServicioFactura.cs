@@ -20,10 +20,19 @@ namespace Clinica.Domain.Services
 
         public bool CrearFactura(Factura factura)
         {
-            if (factura == null || factura.Paciente == null || factura.ValorTotal <= 0)
-                return false;
+            if (factura == null) return false;
+            if (factura.Paciente == null) return false;
 
-            factura.ValorCopago = factura.ValorTotal * 0.10m;
+            // debe tener al menos una orden/servicio
+            if (factura.Ordenes == null || factura.Ordenes.Count == 0) return false;
+
+            // recalcular totales desde ordenes
+            factura.RecalcularTotales();
+
+            // no valores negativos o cero
+            if (factura.ValorTotal <= 0) return false;
+
+            // copago siempre 10% (ya calculado)
             _repositorio.Guardar(factura);
             return true;
         }

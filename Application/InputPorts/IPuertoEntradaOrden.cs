@@ -11,5 +11,6 @@ namespace Clinica.Application.InputPorts
     {
         bool CrearOrden(Orden orden);
         List<Orden> ListarOrdenes();
+        Orden BuscarPorId(Guid id);
     }
 }

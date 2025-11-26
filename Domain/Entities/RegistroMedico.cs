@@ -15,6 +15,7 @@ namespace Clinica.Models
         public Usuario Profesional { get; set; }
 
         public string Diagnostico { get; set; }
+        public string Motivo { get; set; }
         public string Tratamiento { get; set; }
         public string Observaciones { get; set; }
 

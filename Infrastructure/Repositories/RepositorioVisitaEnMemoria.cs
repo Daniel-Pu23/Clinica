@@ -21,5 +21,20 @@ namespace Clinica.Infrastructure.Repositories
         {
             return _visitas;
         }
+
+        public bool Actualizar(Visita visita)
+        {
+            if (visita == null) return false;
+            var existente = _visitas.FirstOrDefault(v => v.Id == visita.Id);
+            if (existente == null) return false;
+
+            existente.FechaHora = visita.FechaHora;
+            existente.MotivoConsulta = visita.MotivoConsulta;
+            existente.Observaciones = visita.Observaciones;
+            existente.Paciente = visita.Paciente;
+            existente.Profesional = visita.Profesional;
+
+            return true;
+        }
     }
 }

@@ -23,6 +23,10 @@ namespace Clinica.Domain.Services
             if (registro == null || registro.Paciente == null || registro.Profesional == null)
                 return false;
 
+            // Only Medico can create medical records
+            if (registro.Profesional.Rol != RolUsuario.Medico)
+                return false;
+
             _repositorio.Guardar(registro);
             return true;
         }

@@ -11,6 +11,7 @@ namespace Clinica.Domain.Entities
     {
         public Guid Id { get; set; } = Guid.NewGuid();
         public DateTime FechaCreacion { get; set; } = DateTime.Now;
+        public DateTime? FechaCierre { get; set; }
 
         public Paciente Paciente { get; set; }
         public List<RegistroMedico> RegistrosMedicos { get; set; } = new List<RegistroMedico>();

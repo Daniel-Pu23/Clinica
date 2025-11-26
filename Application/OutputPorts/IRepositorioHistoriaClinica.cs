@@ -11,5 +11,6 @@ namespace Clinica.Application.OutputPorts
     {
         void Guardar(HistoriaClinica historia);
         List<HistoriaClinica> ObtenerTodas();
+        bool Actualizar(HistoriaClinica historia);
     }
 }

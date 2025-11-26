@@ -11,5 +11,6 @@ namespace Clinica.Application.OutputPorts
     {
         void Guardar(RegistroMedico registro);
         List<RegistroMedico> ObtenerTodos();
+        List<RegistroMedico> ObtenerPorPaciente(string cedulaPaciente);
     }
 }

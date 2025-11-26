@@ -98,18 +98,22 @@ namespace Clinica.Infrastructure.Persistence
                 cmd.ExecuteNonQuery();
             }
 
+            // RegistroMedico
             using (var cmd = dbConn.CreateCommand())
             {
                 cmd.CommandText = @"CREATE TABLE IF NOT EXISTS RegistroMedico (
                     Id CHAR(36) PRIMARY KEY,
+                    HistoriaId CHAR(36),
                     PacienteCedula VARCHAR(50),
                     ProfesionalCedula VARCHAR(50),
                     FechaRegistro DATETIME,
                     Diagnostico TEXT,
+                    Motivo TEXT,
                     Tratamiento TEXT,
                     Observaciones TEXT,
                     FOREIGN KEY (PacienteCedula) REFERENCES Paciente(Cedula),
-                    FOREIGN KEY (ProfesionalCedula) REFERENCES Usuario(Cedula)
+                    FOREIGN KEY (ProfesionalCedula) REFERENCES Usuario(Cedula),
+                    FOREIGN KEY (HistoriaId) REFERENCES HistoriaClinica(Id)
                 );";
                 cmd.ExecuteNonQuery();
             }
@@ -119,10 +123,39 @@ namespace Clinica.Infrastructure.Persistence
                 cmd.CommandText = @"CREATE TABLE IF NOT EXISTS Orden (
                     Id CHAR(36) PRIMARY KEY,
                     PacienteCedula VARCHAR(50),
+                    ProfesionalCedula VARCHAR(50),
                     FechaCreacion DATETIME,
                     Tipo VARCHAR(100),
                     Detalle TEXT,
-                    FOREIGN KEY (PacienteCedula) REFERENCES Paciente(Cedula)
+                    FOREIGN KEY (PacienteCedula) REFERENCES Paciente(Cedula),
+                    FOREIGN KEY (ProfesionalCedula) REFERENCES Usuario(Cedula)
+                );";
+                cmd.ExecuteNonQuery();
+            }
+
+            using (var cmd = dbConn.CreateCommand())
+            {
+                cmd.CommandText = @"CREATE TABLE IF NOT EXISTS OrdenItem (
+                    Id CHAR(36) PRIMARY KEY,
+                    OrdenId CHAR(36),
+                    NumeroItem INT,
+                    TipoItem VARCHAR(100),
+                    Detalle TEXT,
+                    Costo DECIMAL(18,2),
+                    FOREIGN KEY (OrdenId) REFERENCES Orden(Id)
+                );";
+                cmd.ExecuteNonQuery();
+            }
+
+            // relation table between Factura and Orden
+            using (var cmd = dbConn.CreateCommand())
+            {
+                cmd.CommandText = @"CREATE TABLE IF NOT EXISTS FacturaOrden (
+                    Id CHAR(36) PRIMARY KEY,
+                    FacturaId CHAR(36),
+                    OrdenId CHAR(36),
+                    FOREIGN KEY (FacturaId) REFERENCES Factura(Id),
+                    FOREIGN KEY (OrdenId) REFERENCES Orden(Id)
                 );";
                 cmd.ExecuteNonQuery();
             }
@@ -134,9 +167,31 @@ namespace Clinica.Infrastructure.Persistence
                     PacienteCedula VARCHAR(50),
                     Descripcion TEXT,
                     FechaCreacion DATETIME,
+                    FechaCierre DATETIME,
                     FOREIGN KEY (PacienteCedula) REFERENCES Paciente(Cedula)
                 );";
                 cmd.ExecuteNonQuery();
+            }
+
+            // Ensure columns that may be missing in older DB schemas are added
+            EnsureColumnExists(dbConn, database, "Orden", "ProfesionalCedula", "VARCHAR(50)");
+            EnsureColumnExists(dbConn, database, "OrdenItem", "Costo", "DECIMAL(18,2)");
+        }
+
+        private static void EnsureColumnExists(MySqlConnection dbConn, string database, string tableName, string columnName, string columnDefinition)
+        {
+            using var cmd = dbConn.CreateCommand();
+            cmd.CommandText = @"SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS
+                                WHERE TABLE_SCHEMA = @db AND TABLE_NAME = @table AND COLUMN_NAME = @column";
+            cmd.Parameters.AddWithValue("@db", database);
+            cmd.Parameters.AddWithValue("@table", tableName);
+            cmd.Parameters.AddWithValue("@column", columnName);
+            var exists = Convert.ToInt32(cmd.ExecuteScalar());
+            if (exists == 0)
+            {
+                using var alter = dbConn.CreateCommand();
+                alter.CommandText = $"ALTER TABLE `{tableName}` ADD COLUMN `{columnName}` {columnDefinition};";
+                alter.ExecuteNonQuery();
             }
         }
     }

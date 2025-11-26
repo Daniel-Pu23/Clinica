@@ -17,13 +17,14 @@ namespace Clinica.Application.UseCases
             _servicioDatosVitales = servicioDatosVitales;
         }
 
-        public void Ejecutar(Paciente paciente, decimal presionArterial, decimal temperatura, int frecuenciaCardiaca, int saturacionOxigeno)
+        public void Ejecutar(Paciente paciente, int presionSistolica, int presionDiastolica, decimal temperatura, int frecuenciaCardiaca, int saturacionOxigeno)
         {
             var datos = new DatosVitales
             {
                 Paciente = paciente,
                 Fecha = DateTime.Now,
-                PresionArterial = presionArterial,
+                PresionSistolica = presionSistolica,
+                PresionDiastolica = presionDiastolica,
                 Temperatura = temperatura,
                 FrecuenciaCardiaca = frecuenciaCardiaca,
                 SaturacionOxigeno = saturacionOxigeno

@@ -23,6 +23,12 @@ namespace Clinica.Domain.Services
 
         public bool CrearOrden(Orden orden)
         {
+            if (orden == null || orden.Profesional == null) return false;
+
+            // Only Medico can create orders
+            if (orden.Profesional.Rol != RolUsuario.Medico)
+                return false;
+
             if (!_validador.EsOrdenValida(orden)) return false;
             _repositorio.Guardar(orden);
             return true;
@@ -31,6 +37,11 @@ namespace Clinica.Domain.Services
         public List<Orden> ListarOrdenes()
         {
             return _repositorio.ObtenerTodas();
+        }
+
+        public Orden BuscarPorId(Guid id)
+        {
+            return _repositorio.BuscarPorId(id);
         }
     }
 }

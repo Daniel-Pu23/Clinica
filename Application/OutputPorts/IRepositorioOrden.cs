@@ -11,5 +11,6 @@ namespace Clinica.Application.OutputPorts
     {
         void Guardar(Orden orden);
         List<Orden> ObtenerTodas();
+        Orden BuscarPorId(Guid id);
     }
 }

@@ -36,9 +36,13 @@ namespace Clinica.Infrastructure.GUI
 
         private void Btn_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtPacienteCedula.Text) || string.IsNullOrWhiteSpace(txtDiagnostico.Text))
+            var errores = string.Empty;
+            if (string.IsNullOrWhiteSpace(txtPacienteCedula.Text)) errores += "- Cédula del paciente es obligatoria.\n";
+            if (string.IsNullOrWhiteSpace(txtDiagnostico.Text)) errores += "- Diagnóstico es obligatorio.\n";
+
+            if (!string.IsNullOrEmpty(errores))
             {
-                MessageBox.Show("Paciente y diagnostico son obligatorios.");
+                MessageBox.Show($"Errores de validación:\n{errores}", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 

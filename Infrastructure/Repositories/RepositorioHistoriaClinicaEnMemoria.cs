@@ -21,5 +21,19 @@ namespace Clinica.Infrastructure.Repositories
         {
             return _historias;
         }
+
+        public bool Actualizar(HistoriaClinica historia)
+        {
+            if (historia == null) return false;
+            var existente = _historias.FirstOrDefault(h => h.Id == historia.Id);
+            if (existente == null) return false;
+
+            // actualizar campos relevantes disponibles en HistoriaClinica
+            existente.Paciente = historia.Paciente ?? existente.Paciente;
+            existente.RegistrosMedicos = historia.RegistrosMedicos ?? existente.RegistrosMedicos;
+            existente.FechaCierre = historia.FechaCierre;
+
+            return true;
+        }
     }
 }
